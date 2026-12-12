@@ -66,6 +66,8 @@
     const [liste, fav] = await Promise.all([publiees(), favoris(ctx.moi)]);
     const libres = liste.filter((m) => m.statut !== 'louee').sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
     const communes = parCommune(libres);
+    // Tant qu'aucune maison n'est publiée, la recherche propose toutes les communes.
+    const choix = communes.length ? communes.map(([c]) => c) : (await DB.list('zones')).map((z) => z.nom).sort((a, b) => a.localeCompare(b));
     const seg = (nom, label, ic, options) => `<label class="segment">${icone(ic, 20)}<span><small>${label}</small><select name="${nom}">${options}</select></span></label>`;
 
     zone().innerHTML = `
@@ -74,27 +76,27 @@
         <h1>Trouvez votre<br><em>maison idéale</em><br>à <em>louer</em> <span class="bureau">en Côte d’Ivoire</span></h1>
         <p class="bureau">Des logements de qualité, pour tous vos besoins, en toute confiance.</p>
         <form class="recherche" id="recherche" role="search">
-          ${seg('commune', 'Ville ou commune', 'pin', option('', 'Toutes les villes', '') + communes.map(([c]) => option(c, c)).join(''))}
+          ${seg('commune', 'Ville ou commune', 'pin', option('', 'Toutes les villes', '') + choix.map((c) => option(c, c)).join(''))}
           ${seg('type', 'Type de bien', 'maison', option('', 'Tous les types', '') + TYPES.map((t) => option(t, t)).join(''))}
           <span class="bureau-seg">${seg('max', 'Budget maximum', 'reglages', option('', 'Votre budget', '') + BUDGETS.map((v) => option(v, fcfa(v))).join(''))}</span>
           <button type="submit" class="btn btn-grand">Rechercher</button>
         </form>
-        <div class="puces bureau"><span>Recherches fréquentes :</span>${communes.slice(0, 5).map(([c]) => `<button type="button" data-commune="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+        ${communes.length ? `<div class="puces bureau"><span>Recherches fréquentes :</span>${communes.slice(0, 5).map(([c]) => `<button type="button" data-commune="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
       </div>
     </section>
     <section class="garanties"><div class="large">${C.GARANTIES.map(([ic, t, s]) => `<div><span class="rond">${icone(ic, 24)}</span><p><b>${esc(t)}</b><small>${esc(s)}</small></p></div>`).join('')}</div></section>
     <section class="large section">
       <div class="titre-section"><div><h2><span class="bureau">Les dernières maisons à louer</span><span class="mobile">Dernières annonces</span></h2><p>Les annonces les plus récentes, vérifiées avant publication.</p></div>
-        <a class="btn btn-contour" href="#annonces"><span class="bureau">Voir toutes les annonces</span><span class="mobile">Tout voir</span></a></div>
-      ${grille(libres.slice(0, 3), fav)}
+        ${libres.length ? '<a class="btn btn-contour" href="#annonces"><span class="bureau">Voir toutes les annonces</span><span class="mobile">Tout voir</span></a>' : ''}</div>
+      ${libres.length ? grille(libres.slice(0, 3), fav) : '<div class="vide"><p>Aucune maison publiée pour le moment. Les premières annonces apparaîtront ici après relecture.</p></div>'}
     </section>
-    <section class="large section">
+    ${communes.length ? `<section class="large section">
       <h2>Explorez par commune</h2>
       <div class="communes">${communes.slice(0, 4).map(([c, n]) => {
         const m = libres.find((x) => x.commune === c);
         return `<button type="button" data-commune="${esc(c)}">${image(m, 0, true)}<span><b>${esc(c)}</b><small>${pluriel(n, 'logement')}</small></span></button>`;
       }).join('')}</div>
-    </section>
+    </section>` : ''}
     <section class="large section dernier">
       <div class="encart">
         <div><h2>Vous avez une maison à louer ?</h2><p>Publiez votre annonce, recevez les demandes de visite et suivez vos locations au même endroit.</p>
@@ -179,13 +181,14 @@
     function peindre() {
       const r = selection(liste);
       lu();
-      document.getElementById('compte').textContent = r.length ? pluriel(r.length, 'logement disponible', 'logements disponibles') : 'Aucun logement ne correspond';
+      document.getElementById('compte').textContent = r.length ? pluriel(r.length, 'logement disponible', 'logements disponibles') : liste.length ? 'Aucun logement ne correspond' : 'Aucune maison publiée pour le moment';
       const et = resume();
       document.getElementById('etiquettes').innerHTML = et.map(([k, t]) => `<button type="button" data-oter="${esc(k)}">${esc(t)} ${icone('croix', 12)}</button>`).join('')
         + (et.length && ctx.moi ? '<button type="button" class="lien" id="garder">Enregistrer la recherche</button>' : '');
       document.getElementById('resultats').innerHTML = r.length
         ? grille(r.slice(0, affichees), fav, 'grille-serree') + (r.length > affichees ? '<p class="centre"><button type="button" class="btn btn-contour" id="plus">Afficher plus</button></p>' : '')
-        : '<div class="vide"><p>Élargissez votre recherche : une autre commune ou un loyer plus élevé.</p></div>';
+        : liste.length ? '<div class="vide"><p>Élargissez votre recherche : une autre commune ou un loyer plus élevé.</p></div>'
+          : '<div class="vide"><p>Vous avez une maison à louer ? Publiez la première annonce.</p><a class="btn" href="#proprio-publier">Publier une annonce</a></div>';
     }
     const relire = () => {
       const d = new FormData(form);
@@ -439,8 +442,8 @@
       apropos: ['À propos', `<p>${esc(C.NOM)} réunit les personnes qui cherchent un logement et les propriétaires qui en louent, en Côte d’Ivoire. Chaque annonce est relue avant d’être mise en ligne, et le montant à payer à l’entrée est affiché.</p>`],
       faq: ['Questions fréquentes', faq.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('')],
       contact: ['Contact', contacts || '<p>Les coordonnées de l’équipe seront affichées ici avant la mise en ligne.</p>'],
-      conditions: ['Conditions d’utilisation', '<p class="brouillon">Texte provisoire, à faire valider avant la mise en ligne.</p><p>Les annonceurs garantissent l’exactitude de leurs annonces et leur droit de louer le bien. Les annonces fausses ou trompeuses sont retirées et le compte peut être suspendu. Aucun paiement ne doit être demandé avant la visite.</p>'],
-      confidentialite: ['Politique de confidentialité', '<p class="brouillon">Texte provisoire, à faire valider avant la mise en ligne.</p><p>Le site enregistre votre nom, votre téléphone, votre e-mail et vos demandes pour organiser les visites. Ces informations sont partagées avec le propriétaire concerné et ne sont pas vendues. Vous pouvez demander leur correction ou leur suppression.</p>']
+      conditions: ['Conditions d’utilisation', '<p class="brouillon">Texte provisoire, en cours de validation.</p><p>Les annonceurs garantissent l’exactitude de leurs annonces et leur droit de louer le bien. Les annonces fausses ou trompeuses sont retirées et le compte peut être suspendu. Aucun paiement ne doit être demandé avant la visite.</p>'],
+      confidentialite: ['Politique de confidentialité', '<p class="brouillon">Texte provisoire, en cours de validation.</p><p>Le site enregistre votre nom, votre téléphone, votre e-mail et vos demandes pour organiser les visites. Ces informations sont partagées avec le propriétaire concerné et ne sont pas vendues. La base de données est hébergée à Paris. Vous pouvez demander leur correction ou leur suppression.</p>']
     };
     const [titre, corps] = pages[ctx.page] || pages.apropos;
     zone().innerHTML = `<article class="large page texte"><h1>${titre}</h1>${corps}</article>`;

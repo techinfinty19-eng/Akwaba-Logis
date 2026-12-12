@@ -208,6 +208,7 @@ begin
 end;
 $$;
 create trigger nouveau_compte after insert on auth.users for each row execute function public.creer_profil();
+revoke execute on function public.creer_profil() from public, anon, authenticated;
 
 -- Personne ne change son propre rôle, sa vérification ou sa suspension.
 create function public.proteger_profil() returns trigger
@@ -298,6 +299,10 @@ grant select, insert, update, delete on public.maisons, public.demandes, public.
 grant execute on function public.is_admin(), public.est_proprietaire(), public.compte_actif(uuid),
   public.est_visible(uuid), public.est_mon_bien(uuid), public.est_mon_contrat(uuid), public.a_demande_sur(uuid),
   public.participe(uuid), public.annonceur(uuid) to anon, authenticated;
+
+-- Fonctions inutiles aux visiteurs non connectés (et le déclencheur n'est jamais appelé à la main).
+revoke execute on function public.est_proprietaire(), public.est_mon_bien(uuid),
+  public.est_mon_contrat(uuid), public.participe(uuid) from public, anon;
 
 create policy "profil : voir" on public.profils for select to authenticated
   using (id = (select auth.uid()) or public.is_admin());
