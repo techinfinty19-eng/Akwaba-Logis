@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Trouvez une maison à louer en Côte d’Ivoire et demandez une visite.">
+  <meta name="theme-color" content="#0A1B3D">
+  <title>Akwaba Logis : maisons à louer</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="passer sr" href="#contenu" id="passer">Aller au contenu</a>
+  <p id="bandeau-demo" class="bandeau" hidden>Démonstration : les maisons et les personnes affichées sont fictives.</p>
+  <header class="barre">
+    <div class="large barre-contenu">
+      <span id="logo-barre"></span>
+      <div class="menu" id="menu">
+        <nav aria-label="Principal">
+          <a href="#accueil">Accueil</a>
+          <a href="#annonces">Annonces</a>
+          <a href="#apropos">À propos</a>
+          <a href="#faq">FAQ</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div class="barre-actions" id="actions"></div>
+      </div>
+      <button type="button" class="btn-menu" id="btn-menu" aria-controls="menu" aria-expanded="false" aria-label="Menu"></button>
+    </div>
+  </header>
+  <main id="contenu" tabindex="-1"><p class="large page">Chargement…</p></main>
+  <footer class="pied">
+    <div class="large">
+      <div class="pied-colonnes">
+        <div><span id="logo-pied"></span><p>Trouvez votre chez-vous, en toute confiance !</p></div>
+        <div><h2>Explorer</h2>
+          <a href="#annonces" data-type="Maison">Maisons</a>
+          <a href="#annonces" data-type="Appartement">Appartements</a>
+          <a href="#annonces" data-type="Villa">Villas</a>
+          <a href="#annonces" data-type="Studio">Studios</a></div>
+        <div><h2>Propriétaires</h2>
+          <a href="#proprio-publier">Publier une annonce</a>
+          <a href="#proprio">Mon espace</a>
+          <a href="#conditions">Règles de publication</a></div>
+        <div><h2>Aide</h2>
+          <a href="#faq">FAQ</a>
+          <a href="#contact">Contact</a>
+          <a href="#conditions">Conditions d’utilisation</a>
+          <a href="#confidentialite">Confidentialité</a></div>
+      </div>
+      <p class="devise"><span data-nom>Akwaba Logis</span>, plus qu’un logement, un chez-vous !</p>
+    </div>
+  </footer>
+  <nav class="onglets" aria-label="Navigation rapide" id="onglets"></nav>
+  <dialog id="boite" aria-labelledby="boite-titre"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="impression"></div>
+  <noscript><p>Activez JavaScript pour voir les maisons.</p></noscript>
+  <script src="assets/config.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/ui.js"></script>
+  <script src="assets/public.js"></script>
+  <script src="assets/espaces.js"></script>
+  <script src="assets/client.js"></script>
+  <script src="assets/proprio.js"></script>
+  <script src="assets/admin.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
